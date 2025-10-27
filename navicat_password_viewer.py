@@ -7,6 +7,7 @@ from tkinter import filedialog, messagebox
 import ttkbootstrap as tb
 from ttkbootstrap import ttk
 from PIL import Image, ImageTk
+import tkinter.font as tkfont
 
 # 将src目录加入sys.path以便导入
 BASE_DIR = Path(__file__).resolve().parent
@@ -254,11 +255,35 @@ class App(tb.Window):
         except Exception:
             self.logo_img = None
         # 预设窗口尺寸（将在完成布局后居中并显示）
-        self.geometry('980x640')
+        self.geometry('1600x960')
         self.resizable(True, True)
         # 更佳的缩放与字体
         try:
-            self.tk.call('tk', 'scaling', 1.2)
+            # 使用固定缩放 1.0，改用更大的固定字体尺寸（不自适应）
+            self.tk.call('tk', 'scaling', 1.0)
+            # 设置全局字体大小：默认、文本、标题、菜单（再上调一档）
+            for name, size in (
+                ('TkDefaultFont', 18),
+                ('TkTextFont', 18),
+                ('TkHeadingFont', 22),
+                ('TkMenuFont', 18),
+            ):
+                try:
+                    f = tkfont.nametofont(name)
+                    f.configure(size=size)
+                except Exception:
+                    pass
+            # 统一增大常见组件字体与表格行高
+            style = ttk.Style()
+            try:
+                style.configure('Treeview', rowheight=34, font=('Segoe UI', 18))
+                style.configure('Treeview.Heading', font=('Segoe UI', 18, 'bold'))
+                style.configure('TButton', font=('Segoe UI', 18))
+                style.configure('TLabel', font=('Segoe UI', 18))
+                style.configure('TEntry', font=('Segoe UI', 18))
+                style.configure('TNotebook.Tab', font=('Segoe UI', 18))
+            except Exception:
+                pass
         except Exception:
             pass
         # 顶部工具栏
@@ -294,7 +319,7 @@ class App(tb.Window):
 
         # 完成布局后再显示窗口，避免“逐步放大”的闪动
         self.update_idletasks()
-        self._center_window(980, 640)
+        self._center_window(1600, 960)
         self.deiconify()
 
     def _center_window(self, w: int, h: int):
@@ -313,7 +338,7 @@ class App(tb.Window):
         bar.pack(fill=tk.X, padx=10, pady=(10, 0))
         if self.logo_img:
             ttk.Label(bar, image=self.logo_img).pack(side=tk.LEFT, padx=(0, 6))
-        ttk.Label(bar, text=APP_TITLE, font=('Segoe UI', 12, 'bold')).pack(side=tk.LEFT)
+        ttk.Label(bar, text=APP_TITLE, font=('Segoe UI', 24, 'bold')).pack(side=tk.LEFT)
 
     # --- 密文解密 ---
     def _build_tab_cipher(self):
